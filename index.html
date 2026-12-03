@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>AI WhatsApp Lead Qualifier - Interactive Demo</title>
+    <meta property="og:title" content="AI WhatsApp Lead Qualifier - Interactive Demo" />
+    <meta property="og:description" content="Interactive demo: a customer DMs after hours. The AI replies in seconds, qualifies them — and books the free trial." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://ai-whatsapp-lead-qualifier-mr-bilal-alis-projects.vercel.app" />
+    <meta property="og:image" content="https://ai-whatsapp-lead-qualifier-mr-bilal-alis-projects.vercel.app/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="627" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="AI WhatsApp Lead Qualifier - Interactive Demo" />
+    <meta name="twitter:description" content="Interactive demo: a customer DMs after hours. The AI replies in seconds, qualifies them — and books the free trial." />
+    <meta name="twitter:image" content="https://ai-whatsapp-lead-qualifier-mr-bilal-alis-projects.vercel.app/og-image.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fcfcff;
+        --surface: #ffffff;
+        --panel: #eef0fe;
+        --panel-strong: #e2e5fb;
+        --ink: #10101e;
+        --body: #4c4c60;
+        --muted: #75758c;
+        --line: #dddff2;
+        --blue: #2b2bd0;
+        --blue-dark: #2323b8;
+        --blue-hi: #3233ef;
+        --orange: #f76707;
+        --orange-dark: #d9480f;
+        --shadow: 0 24px 60px -24px rgba(16, 16, 60, 0.28);
+        --radius-lg: 22px;
+        --radius-md: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c0c1a;
+          --surface: #151528;
+          --panel: #1e1e38;
+          --panel-strong: #26264a;
+          --ink: #f2f2fa;
+          --body: #b9b9cf;
+          --muted: #8d8da8;
+          --line: #2c2c4e;
+          --shadow: 0 24px 60px -24px rgba(0, 0, 0, 0.7);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--body);
+        font-family: "Manrope", system-ui, -apple-system, sans-serif;
+        font-size: 16px;
+        line-height: 1.55;
+        -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3 { font-family: "Sora", "Manrope", sans-serif; color: var(--ink); margin: 0; }
+      button { font-family: inherit; cursor: pointer; }
+      a { color: var(--blue); }
+
+      .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 20px 72px; }
+
+      /* ---------- Header ---------- */
+      .page-head { max-width: 640px; margin-bottom: 34px; }
+      .kicker {
+        display: inline-block;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.18em;
+        color: var(--blue); text-transform: uppercase;
+        border: 1px solid var(--line); background: var(--surface);
+        padding: 7px 13px; border-radius: 999px; margin-bottom: 18px;
+      }
+      .page-head h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.12; font-weight: 800; letter-spacing: -0.01em; }
+      .page-head p.lede { font-size: 17px; margin: 14px 0 0; max-width: 56ch; }
+      .sim-label {
+        display: inline-flex; align-items: center; gap: 8px;
+        margin-top: 18px; padding: 9px 14px;
+        background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
+        font-size: 13.5px; font-weight: 700; color: var(--ink);
+      }
+      .sim-label .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--orange); flex: none; }
+
+      /* ---------- Layout ---------- */
+      .stage { display: grid; grid-template-columns: 340px 1fr; gap: 28px; align-items: start; }
+      @media (max-width: 860px) { .stage { grid-template-columns: 1fr; } }
+
+      /* ---------- Control panel ---------- */
+      .panel-card {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius-lg); padding: 24px; box-shadow: var(--shadow);
+      }
+      .panel-card h2 { font-size: 19px; font-weight: 700; margin-bottom: 8px; }
+      .panel-card p { margin: 0 0 16px; font-size: 15px; }
+      .timer-row {
+        display: flex; align-items: center; justify-content: space-between;
+        background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius-md);
+        padding: 12px 16px; margin-bottom: 18px;
+      }
+      .timer-label { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+      .timer-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--line); flex: none; }
+      .timer-dot.live { background: var(--blue-hi); animation: pulse 1.2s ease-in-out infinite; }
+      @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+      .timer-value { font-family: "Sora", sans-serif; font-size: 24px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; }
+      .btn-start {
+        width: 100%; border: 0; border-radius: var(--radius-md);
+        background: var(--blue); color: #fff;
+        font-size: 16px; font-weight: 800; padding: 15px 20px; min-height: 52px;
+        transition: background 0.15s ease, transform 0.15s ease;
+      }
+      .btn-start:hover:not(:disabled) { background: var(--blue-dark); }
+      .btn-start:disabled { opacity: 0.45; cursor: default; }
+      .btn-reset {
+        width: 100%; margin-top: 10px; border: 1.5px solid var(--line); border-radius: var(--radius-md);
+        background: transparent; color: var(--ink);
+        font-size: 15px; font-weight: 700; padding: 12px 20px; min-height: 48px;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .btn-reset:hover:not(:disabled) { border-color: var(--blue); background: var(--panel); }
+      .btn-reset:disabled { opacity: 0.4; cursor: default; }
+      .steps { list-style: none; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+      .steps li { display: flex; gap: 12px; padding: 7px 0; font-size: 14.5px; align-items: flex-start; }
+      .steps .n {
+        flex: none; width: 24px; height: 24px; border-radius: 50%;
+        background: var(--panel); border: 1px solid var(--line); color: var(--blue);
+        font-size: 12.5px; font-weight: 800; display: grid; place-items: center; margin-top: 1px;
+      }
+      .steps li.done .n { background: var(--blue); border-color: var(--blue); color: #fff; }
+      .steps li.done { color: var(--ink); font-weight: 600; }
+      .panel-note { font-size: 13px; color: var(--muted); margin-top: 16px; }
+
+      /* ---------- Phone / chat ---------- */
+      .phone {
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: 28px; box-shadow: var(--shadow); overflow: hidden;
+        display: flex; flex-direction: column; max-width: 520px; width: 100%; margin: 0 auto;
+      }
+      .chat-head {
+        display: flex; align-items: center; gap: 12px;
+        padding: 14px 18px; border-bottom: 1px solid var(--line); background: var(--surface);
+      }
+      .avatar {
+        width: 44px; height: 44px; border-radius: 50%; flex: none;
+        background: var(--blue); color: #fff; display: grid; place-items: center;
+        font-family: "Sora", sans-serif; font-weight: 800; font-size: 15px; letter-spacing: 0.02em;
+      }
+      .chat-head .who { flex: 1; min-width: 0; }
+      .chat-head .name { font-family: "Sora", sans-serif; font-weight: 700; color: var(--ink); font-size: 16px; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .chat-head .status { font-size: 13px; color: var(--blue); font-weight: 600; display: flex; align-items: center; gap: 6px; }
+      .chat-head .status::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--blue-hi); }
+      .chat-head .tag {
+        flex: none; font-size: 11px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase;
+        color: var(--blue); background: var(--panel); border: 1px solid var(--line);
+        padding: 5px 9px; border-radius: 999px;
+      }
+      .chat-log {
+        background: var(--bg); padding: 20px 16px 12px;
+        min-height: 380px; max-height: 520px; overflow-y: auto;
+        display: flex; flex-direction: column; gap: 10px;
+      }
+      .day-chip {
+        align-self: center; font-size: 12px; font-weight: 700; color: var(--muted);
+        background: var(--surface); border: 1px solid var(--line);
+        padding: 5px 12px; border-radius: 999px; margin-bottom: 4px;
+      }
+      .empty-state { margin: auto; text-align: center; padding: 32px 20px; max-width: 300px; }
+      .empty-state .big { font-family: "Sora", sans-serif; color: var(--ink); font-weight: 700; font-size: 17px; margin-bottom: 6px; }
+      .empty-state p { font-size: 14px; margin: 0; }
+      .msg {
+        max-width: 82%; padding: 10px 13px 7px; font-size: 15px; line-height: 1.45;
+        position: relative; animation: msgIn 0.25s ease both; color: var(--ink);
+      }
+      @keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .msg .meta { display: flex; align-items: center; gap: 4px; justify-content: flex-end; margin-top: 3px; }
+      .msg .time { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+      .msg .ticks { display: inline-flex; color: var(--blue-hi); }
+      .msg .ticks svg { width: 17px; height: 11px; display: block; }
+      .msg.customer {
+        align-self: flex-end; background: var(--panel);
+        border-radius: 16px 16px 4px 16px;
+      }
+      .msg.ai {
+        align-self: flex-start; background: var(--surface);
+        border: 1px solid var(--line); border-left: 3px solid var(--blue);
+        border-radius: 16px 16px 16px 4px;
+      }
+      .msg.ai .sender { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--blue); margin-bottom: 3px; }
+      .typing {
+        align-self: flex-start; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid var(--blue);
+        border-radius: 16px 16px 16px 4px; padding: 14px 16px;
+        display: inline-flex; gap: 5px; animation: msgIn 0.25s ease both;
+      }
+      .typing span { width: 7px; height: 7px; border-radius: 50%; background: var(--blue); animation: blink 1.1s infinite; }
+      .typing span:nth-child(2) { animation-delay: 0.18s; }
+      .typing span:nth-child(3) { animation-delay: 0.36s; }
+      @keyframes blink { 0%, 80%, 100% { opacity: 0.25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-2px); } }
+
+      .chip-zone { padding: 12px 16px 4px; background: var(--bg); }
+      .chip-prompt { font-size: 12.5px; font-weight: 700; color: var(--muted); margin: 0 0 9px; letter-spacing: 0.02em; }
+      .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+      .chip {
+        border: 1.5px solid var(--blue); color: var(--blue); background: var(--surface);
+        border-radius: 999px; padding: 11px 18px; min-height: 44px;
+        font-size: 15px; font-weight: 700;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .chip:hover, .chip:focus-visible { background: var(--blue); color: #fff; }
+      .chip:active { background: var(--blue-dark); }
+      .input-bar {
+        display: flex; align-items: center; gap: 10px;
+        padding: 12px 16px 16px; background: var(--bg);
+      }
+      .input-fake {
+        flex: 1; border: 1px solid var(--line); background: var(--surface); border-radius: 999px;
+        padding: 11px 16px; font-size: 14.5px; color: var(--muted);
+        white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      }
+      .send-fake {
+        flex: none; width: 44px; height: 44px; border-radius: 50%; border: 0;
+        background: var(--panel-strong); color: var(--muted); display: grid; place-items: center; cursor: default;
+      }
+      .send-fake svg { width: 19px; height: 19px; }
+
+      /* ---------- Outcome ---------- */
+      .outcome-zone { max-width: 520px; margin: 26px auto 0; width: 100%; }
+      .outcome {
+        background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--blue);
+        border-radius: var(--radius-lg); padding: 26px; box-shadow: var(--shadow);
+        animation: msgIn 0.3s ease both;
+      }
+      .outcome .badge {
+        display: inline-block; font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+        color: var(--blue); background: var(--panel); border: 1px solid var(--line);
+        padding: 6px 11px; border-radius: 999px; margin-bottom: 14px;
+      }
+      .outcome h2 { font-size: 22px; line-height: 1.3; font-weight: 800; }
+      .outcome .elapsed { margin: 10px 0 0; font-size: 15px; }
+      .outcome .elapsed strong { color: var(--blue); font-variant-numeric: tabular-nums; }
+      .did { list-style: none; margin: 18px 0 0; padding: 18px 0 0; border-top: 1px solid var(--line); }
+      .did-title { font-size: 12px; font-weight: 800; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 10px; }
+      .did li { display: flex; gap: 11px; padding: 5px 0; font-size: 15px; align-items: flex-start; }
+      .did .check {
+        flex: none; width: 21px; height: 21px; border-radius: 50%; margin-top: 1px;
+        background: var(--panel); border: 1px solid var(--line); color: var(--blue);
+        display: grid; place-items: center;
+      }
+      .did .check svg { width: 11px; height: 11px; }
+      .confirm-preview {
+        margin-top: 20px; border: 1px dashed var(--blue); border-radius: var(--radius-md);
+        background: var(--bg); padding: 16px 18px;
+      }
+      .confirm-preview .cp-label { font-size: 11.5px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; color: var(--blue); margin-bottom: 8px; }
+      .confirm-preview .cp-to { font-size: 13.5px; color: var(--muted); margin-bottom: 6px; }
+      .confirm-preview .cp-body { font-size: 14.5px; color: var(--ink); margin: 0; }
+      .cta-zone { margin-top: 22px; text-align: center; animation: msgIn 0.3s ease both; }
+      .btn-cta {
+        display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+        width: 100%; background: var(--orange); color: #fff; text-decoration: none;
+        font-family: "Sora", sans-serif; font-size: 17px; font-weight: 700;
+        padding: 17px 24px; min-height: 56px; border-radius: var(--radius-md);
+        transition: background 0.15s ease; box-shadow: 0 14px 30px -12px rgba(217, 72, 15, 0.55);
+      }
+      .btn-cta:hover { background: var(--orange-dark); }
+      .btn-cta svg { width: 19px; height: 19px; flex: none; }
+      .quiet-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 700; color: var(--blue); text-decoration: none; padding: 8px 6px; min-height: 36px; }
+      .quiet-link:hover { color: var(--blue-dark); text-decoration: underline; }
+
+      /* ---------- How it works ---------- */
+      .how { margin-top: 64px; border-top: 1px solid var(--line); padding-top: 40px; }
+      .how h2 { font-size: 24px; font-weight: 800; margin-bottom: 8px; }
+      .how > p { max-width: 62ch; margin: 0 0 24px; }
+      .how-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+      @media (max-width: 860px) { .how-grid { grid-template-columns: 1fr; } }
+      .how-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-md); padding: 22px; }
+      .how-card .k { font-family: "Sora", sans-serif; font-size: 13px; font-weight: 800; color: var(--blue); letter-spacing: 0.08em; margin-bottom: 8px; }
+      .how-card h3 { font-size: 16.5px; font-weight: 700; margin-bottom: 6px; }
+      .how-card p { font-size: 14.5px; margin: 0; }
+      .foot { margin-top: 48px; padding-top: 22px; border-top: 1px solid var(--line); font-size: 13.5px; color: var(--muted); }
+      .foot strong { color: var(--ink); }
+
+      .hidden { display: none !important; }
+      @media (prefers-reduced-motion: reduce) {
+        .msg, .typing, .outcome, .cta-zone { animation: none; }
+        .typing span, .timer-dot.live { animation: none; }
+        html { scroll-behavior: auto; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <!-- Header -->
+      <header class="page-head">
+        <span class="kicker">Interactive Demo</span>
+        <h1>AI WhatsApp Lead Qualifier</h1>
+        <p class="lede">It is 8:47 PM. A new lead messages a fitness studio on WhatsApp asking about a free trial. Play the customer and watch the AI qualify and book them — in seconds, with no human on the other end.</p>
+        <span class="sim-label"><span class="dot"></span>Scripted simulation — no real messages are sent</span>
+      </header>
+
+      <div class="stage">
+        <!-- Control panel -->
+        <aside class="panel-card" aria-label="Demo controls">
+          <h2>Try it yourself</h2>
+          <p>You are the customer. Tap start, then answer the AI's questions with the quick-reply buttons — the whole flow takes under a minute.</p>
+          <div class="timer-row">
+            <span class="timer-label"><span class="timer-dot" id="timerDot"></span>Elapsed time</span>
+            <span class="timer-value" id="timerValue">0:00</span>
+          </div>
+          <button class="btn-start" id="startBtn" type="button">Start the demo</button>
+          <button class="btn-reset" id="resetBtn" type="button" disabled>Start over</button>
+          <ol class="steps" id="stepsList">
+            <li data-step="1"><span class="n">1</span><span>Lead messages the studio after hours</span></li>
+            <li data-step="2"><span class="n">2</span><span>AI asks about the fitness goal</span></li>
+            <li data-step="3"><span class="n">3</span><span>AI checks experience level</span></li>
+            <li data-step="4"><span class="n">4</span><span>AI offers times and books the trial</span></li>
+          </ol>
+          <p class="panel-note">Built by Bilal Ali, AI Automation Expert — AI voice and chat agents that answer every lead in 60 seconds.</p>
+        </aside>
+
+        <!-- Chat + outcome column -->
+        <div>
+          <section class="phone" aria-label="Simulated WhatsApp conversation">
+            <div class="chat-head">
+              <div class="avatar" aria-hidden="true">IP</div>
+              <div class="who">
+                <div class="name">IronPeak Fitness Studio</div>
+                <div class="status">online</div>
+              </div>
+              <span class="tag">Demo</span>
+            </div>
+            <div class="chat-log" id="chatLog" aria-live="polite">
+              <div class="empty-state" id="emptyState">
+                <div class="big">The studio is closed for the night.</div>
+                <p>No staff are around — but the AI is. Press “Start the demo” and send the first message as the customer.</p>
+              </div>
+            </div>
+            <div class="chip-zone hidden" id="chipZone">
+              <p class="chip-prompt" id="chipPrompt">Tap to reply as the customer:</p>
+              <div class="chips" id="chips"></div>
+            </div>
+            <div class="input-bar" aria-hidden="true">
+              <div class="input-fake">Message</div>
+              <span class="send-fake">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.8-7.5c.8-.35.8-1.45 0-1.8L3.4 3.6c-.66-.29-1.39.2-1.39.91L2 9.12c0 .5.37.93.87.99L17 12 2.87 13.88c-.5.07-.87.5-.87 1l.01 4.61c0 .72.73 1.2 1.39.91z"/></svg>
+              </span>
+            </div>
+          </section>
+
+          <!-- Outcome -->
+          <div class="outcome-zone hidden" id="outcomeZone">
+            <div class="outcome">
+              <span class="badge">Lead qualified &amp; booked</span>
+              <h2 id="outcomeTitle">Free trial session booked</h2>
+              <p class="elapsed">From first message to confirmed booking in <strong id="outcomeSeconds">0 seconds</strong> — after hours, with no staff involved.</p>
+              <ul class="did">
+                <li class="did-title" aria-hidden="true">What the AI did</li>
+                <li><span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 4.8 9 10 3"/></svg></span><span>Replied in seconds to an 8:47 PM enquiry, instead of the lead going cold overnight</span></li>
+                <li><span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 4.8 9 10 3"/></svg></span><span id="didQualify">Qualified the lead's goal and experience level</span></li>
+                <li><span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 4.8 9 10 3"/></svg></span><span id="didBook">Booked the free trial session</span></li>
+                <li><span class="check"><svg viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6.5 4.8 9 10 3"/></svg></span><span>No human needed — the whole conversation ran on its own</span></li>
+              </ul>
+              <div class="confirm-preview">
+                <div class="cp-label">Simulated confirmation preview</div>
+                <div class="cp-to">WhatsApp message to the customer at (555) 014-8820 — a fake number, shown for illustration only</div>
+                <p class="cp-body" id="confirmBody">Your free trial at IronPeak Fitness Studio is confirmed. We look forward to seeing you!</p>
+              </div>
+            </div>
+            <div class="cta-zone">
+              <a class="btn-cta" href="https://cal.com/mrbilalali/discovery-call" target="_blank" rel="noopener">
+                Book a discovery call
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+              </a>
+              <a class="quiet-link" href="#how-it-works">See how this works for your business</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- How it works -->
+      <section class="how" id="how-it-works">
+        <h2>How this works for your business</h2>
+        <p>The same pattern runs on your own WhatsApp number: a lead writes in, the AI answers instantly at any hour, asks the questions you would ask, and books the appointment straight into your calendar.</p>
+        <div class="how-grid">
+          <div class="how-card">
+            <div class="k">01</div>
+            <h3>Instant reply, day or night</h3>
+            <p>Most leads go cold within the hour. The AI answers in seconds — evenings, weekends, and holidays included — so no enquiry sits unread until morning.</p>
+          </div>
+          <div class="how-card">
+            <div class="k">02</div>
+            <h3>Qualified before you see it</h3>
+            <p>Goal, experience, budget, timing — the AI collects the answers your team needs, so every booked appointment arrives with the context already attached.</p>
+          </div>
+          <div class="how-card">
+            <div class="k">03</div>
+            <h3>Booked, not just chatted</h3>
+            <p>The conversation ends in a calendar booking and a confirmation message, not a thread someone has to remember to follow up on the next day.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <strong>About this demo:</strong> IronPeak Fitness Studio is a fictional business created for this simulation. The conversation is scripted, the phone number is a fake 555 number, and no real messages, bookings, or calls take place. Demo by Bilal Ali, AI Automation Expert.
+      </footer>
+    </main>
+
+    <script>
+      (function () {
+        var chatLog = document.getElementById('chatLog');
+        var emptyState = document.getElementById('emptyState');
+        var chipZone = document.getElementById('chipZone');
+        var chipsEl = document.getElementById('chips');
+        var chipPrompt = document.getElementById('chipPrompt');
+        var startBtn = document.getElementById('startBtn');
+        var resetBtn = document.getElementById('resetBtn');
+        var timerValue = document.getElementById('timerValue');
+        var timerDot = document.getElementById('timerDot');
+        var outcomeZone = document.getElementById('outcomeZone');
+        var outcomeTitle = document.getElementById('outcomeTitle');
+        var outcomeSeconds = document.getElementById('outcomeSeconds');
+        var didQualify = document.getElementById('didQualify');
+        var didBook = document.getElementById('didBook');
+        var confirmBody = document.getElementById('confirmBody');
+        var stepItems = document.querySelectorAll('#stepsList li');
+
+        var TICKS = '<span class="ticks" aria-hidden="true"><svg viewBox="0 0 18 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1 7l3.2 3L11 3.5"/><path d="M7.5 7l3.2 3L17.5 3.5" transform="translate(-1.5 0)"/></svg></span>';
+
+        var state = {
+          running: false,
+          finished: false,
+          ticks: 0,
+          timerId: null,
+          timeouts: [],
+          answers: { goal: null, experience: null, time: null },
+          minute: 47
+        };
+
+        function fmt(totalSeconds) {
+          var m = Math.floor(totalSeconds / 60);
+          var s = totalSeconds % 60;
+          return m + ':' + (s < 10 ? '0' : '') + s;
+        }
+
+        function clockTime() {
+          return '8:' + (state.minute < 10 ? '0' : '') + state.minute + ' PM';
+        }
+
+        function later(fn, ms) {
+          var id = setTimeout(fn, ms);
+          state.timeouts.push(id);
+        }
+
+        function scrollChat() {
+          chatLog.scrollTop = chatLog.scrollHeight;
+        }
+
+        function markStep(n) {
+          stepItems.forEach(function (li) {
+            if (parseInt(li.getAttribute('data-step'), 10) <= n) li.classList.add('done');
+          });
+        }
+
+        function addMessage(who, text) {
+          var div = document.createElement('div');
+          div.className = 'msg ' + who;
+          if (who === 'ai') {
+            var sender = document.createElement('span');
+            sender.className = 'sender';
+            sender.textContent = 'IronPeak AI Assistant';
+            div.appendChild(sender);
+          }
+          var body = document.createElement('span');
+          body.textContent = text;
+          div.appendChild(body);
+          var meta = document.createElement('span');
+          meta.className = 'meta';
+          var t = document.createElement('span');
+          t.className = 'time';
+          t.textContent = clockTime();
+          meta.appendChild(t);
+          if (who === 'customer') meta.insertAdjacentHTML('beforeend', TICKS);
+          div.appendChild(meta);
+          chatLog.appendChild(div);
+          scrollChat();
+          return div;
+        }
+
+        function showTyping() {
+          var div = document.createElement('div');
+          div.className = 'typing';
+          div.id = 'typingBubble';
+          div.setAttribute('aria-label', 'AI is typing');
+          div.innerHTML = '<span></span><span></span><span></span>';
+          chatLog.appendChild(div);
+          scrollChat();
+        }
+
+        function hideTyping() {
+          var t = document.getElementById('typingBubble');
+          if (t) t.remove();
+        }
+
+        function showChips(prompt, options, onPick) {
+          chipPrompt.textContent = prompt;
+          chipsEl.innerHTML = '';
+          options.forEach(function (opt) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'chip';
+            b.textContent = opt;
+            b.addEventListener('click', function () {
+              hideChips();
+              onPick(opt);
+            });
+            chipsEl.appendChild(b);
+          });
+          chipZone.classList.remove('hidden');
+          scrollChat();
+        }
+
+        function hideChips() {
+          chipZone.classList.add('hidden');
+          chipsEl.innerHTML = '';
+        }
+
+        /* ------- Flow ------- */
+
+        function startDemo() {
+          if (state.running) return;
+          state.running = true;
+          state.ticks = 0;
+          timerValue.textContent = '0:00';
+          timerDot.classList.add('live');
+          state.timerId = setInterval(function () {
+            state.ticks += 1;
+            timerValue.textContent = fmt(state.ticks);
+          }, 1000);
+          startBtn.disabled = true;
+          startBtn.textContent = 'Demo running…';
+          resetBtn.disabled = false;
+          emptyState.classList.add('hidden');
+
+          var day = document.createElement('div');
+          day.className = 'day-chip';
+          day.textContent = 'Today · 8:47 PM';
+          chatLog.appendChild(day);
+
+          later(function () {
+            addMessage('customer', "Hi! Do you offer a free trial class? I'm thinking of joining a gym.");
+            markStep(1);
+          }, 500);
+
+          later(function () { showTyping(); }, 1300);
+          later(function () {
+            hideTyping();
+            state.minute = 48;
+            addMessage('ai', "Hi there! Yes, we do — your first trial class at IronPeak Fitness Studio is completely free. I'd love to get you booked in. First, what's your main fitness goal?");
+            markStep(2);
+            showChips('Tap to reply as the customer:', ['Lose weight', 'Build muscle', 'Get fit & toned'], pickGoal);
+          }, 2500);
+        }
+
+        function pickGoal(goal) {
+          state.answers.goal = goal;
+          addMessage('customer', goal);
+          later(function () { showTyping(); }, 450);
+          later(function () {
+            hideTyping();
+            state.minute = 49;
+            addMessage('ai', 'Great goal — ' + goal.toLowerCase() + ' is exactly what our coaches build plans around. And how would you describe your experience level so far?');
+            markStep(3);
+            showChips('Tap to reply as the customer:', ['Complete beginner', 'Some experience', 'Experienced'], pickExperience);
+          }, 1600);
+        }
+
+        function pickExperience(exp) {
+          state.answers.experience = exp;
+          addMessage('customer', exp);
+          later(function () { showTyping(); }, 450);
+          later(function () {
+            hideTyping();
+            state.minute = 50;
+            var line = exp === 'Complete beginner'
+              ? 'Perfect — most of our members started as complete beginners, and the trial class is coach-led from start to finish.'
+              : 'Good to know — the coach will pitch your trial class at the right level for you.';
+            addMessage('ai', line + ' Last thing: which of these times suits you best for your free trial?');
+            markStep(4);
+            showChips('Tap to reply as the customer:', ['Tomorrow 7:00 AM', 'Tomorrow 6:00 PM', 'Saturday 9:00 AM'], pickTime);
+          }, 1700);
+        }
+
+        function pickTime(time) {
+          state.answers.time = time;
+          addMessage('customer', time);
+          later(function () { showTyping(); }, 450);
+          later(function () {
+            hideTyping();
+            state.minute = 51;
+            addMessage('ai', "You're booked in! Your free trial session is confirmed for " + time + ' at IronPeak Fitness Studio. We\'ll send a reminder to this number before your session. Just bring workout clothes and a water bottle — we\'ll handle the rest.');
+            finishDemo();
+          }, 1900);
+        }
+
+        function finishDemo() {
+          state.finished = true;
+          if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+          timerDot.classList.remove('live');
+          var secs = state.ticks;
+          var time = state.answers.time;
+          outcomeTitle.textContent = 'Free trial session booked — ' + time + ' at IronPeak Fitness Studio';
+          outcomeSeconds.textContent = secs + (secs === 1 ? ' second' : ' seconds');
+          didQualify.textContent = "Qualified the lead: goal (" + state.answers.goal + ') and experience (' + state.answers.experience.toLowerCase() + ')';
+          didBook.textContent = 'Booked the free trial session for ' + time + ' and sent a confirmation';
+          confirmBody.textContent = 'Hi! This is IronPeak Fitness Studio confirming your free trial session on ' + time + '. A coach will be ready for you — just bring workout clothes and a water bottle. Reply to this message if you need to reschedule.';
+          outcomeZone.classList.remove('hidden');
+          startBtn.textContent = 'Demo complete';
+          later(function () {
+            outcomeZone.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }, 150);
+        }
+
+        function resetDemo() {
+          state.timeouts.forEach(function (id) { clearTimeout(id); });
+          state.timeouts = [];
+          if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+          state.running = false;
+          state.finished = false;
+          state.ticks = 0;
+          state.minute = 47;
+          state.answers = { goal: null, experience: null, time: null };
+          timerValue.textContent = '0:00';
+          timerDot.classList.remove('live');
+          chatLog.innerHTML = '';
+          chatLog.appendChild(emptyState);
+          emptyState.classList.remove('hidden');
+          hideChips();
+          outcomeZone.classList.add('hidden');
+          stepItems.forEach(function (li) { li.classList.remove('done'); });
+          startBtn.disabled = false;
+          startBtn.textContent = 'Start the demo';
+          resetBtn.disabled = true;
+          chatLog.scrollTop = 0;
+        }
+
+        startBtn.addEventListener('click', startDemo);
+        resetBtn.addEventListener('click', resetDemo);
+      })();
+    </script>
+  </body>
+</html>
